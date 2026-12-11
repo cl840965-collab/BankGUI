@@ -6,7 +6,6 @@ import java.util.Scanner;
 import java.util.StringTokenizer;
 import java.io.*;
 import java.io.FileNotFoundException;
-import java.io.BufferedReader;
 
 public class BankService {
     private ArrayList<Person> people;
