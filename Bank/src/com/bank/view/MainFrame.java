@@ -1,7 +1,7 @@
 package com.bank.view;
 
+import java.awt.BorderLayout;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
@@ -9,7 +9,7 @@ public class MainFrame extends JFrame {
 
     public MainFrame() {
         setTitle("Bank Management System");
-        setSize(800, 600);
+        setSize(1000, 800);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setVisible(true);
@@ -19,7 +19,11 @@ public class MainFrame extends JFrame {
 
         // 2. Create panels for each tab
         JPanel systemP = new JPanel();
-        systemP.add(DashboardPanel.f)
+        systemP.setLayout(null);
+        DashboardPanel dashboard = new DashboardPanel();
+        dashboard.setBounds(0, 0, 1000, 600);   // x, y, width, height
+        systemP.add(dashboard);
+
 
         JPanel hrpP = new JPanel();
 
