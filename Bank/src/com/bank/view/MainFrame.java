@@ -19,16 +19,13 @@ public class MainFrame extends JFrame {
 
         // 2. Create panels for each tab
         JPanel systemP = new JPanel();
-        systemP.add(new JLabel("Welcome to the Home Tab!"));
+        systemP.add(DashboardPanel.f)
 
         JPanel hrpP = new JPanel();
-        hrpP.add(new JLabel("Adjust your settings here."));
 
         JPanel caP = new JPanel();
-        caP.add(new JLabel("System"));
 
         JPanel analP = new JPanel();
-        analP.add(new JLabel("System"));
 
         // 3. Add panels to the tabbedPane
         tabbedPane.addTab("System DashBoard", systemP);
