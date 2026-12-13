@@ -38,7 +38,6 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
     private JLabel lblTotalPeople;
     private JLabel lblTotalAccounts;
     private JLabel lblTotalDeposits;
-    private JLabel lblStatus;
 
     // Index 0 = All, 1-3 filter the people table, 4-6 filter the accounts table
     private String[] filterItems = {"All", "Customers", "Bankers", "Managers", "Savings", "Checking", "Credit"};
@@ -69,7 +68,7 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         toolbar.add(btnLoadCsv);
         add(toolbar, BorderLayout.NORTH);
 
-        // ---------- Tables inside a JSplitPane ----------
+        // ---------- Tables (stacked, fixed, each in its own JScrollPane) ----------
         String[] peopleCols = {"ID", "Name", "Role", "Salary / Dedicated Banker", "Details"};
         peopleModel = new DefaultTableModel(peopleCols, 0) {
             public boolean isCellEditable(int row, int col) {
@@ -99,27 +98,23 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         JScrollPane accountScroll = new JScrollPane(tblAccounts);
         accountScroll.setBorder(BorderFactory.createTitledBorder("Bank Accounts"));
 
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, peopleScroll, accountScroll);
-        split.setResizeWeight(0.5);
-        add(split, BorderLayout.CENTER);
+        // Two stacked panels of equal, fixed height (each one scrolls on its own)
+        JPanel tables = new JPanel(new GridLayout(2, 1, 0, 5));
+        tables.add(peopleScroll);
+        tables.add(accountScroll);
+        add(tables, BorderLayout.CENTER);
 
         // ---------- Bottom summary / status strip ----------
         lblTotalPeople = new JLabel();
         lblTotalAccounts = new JLabel();
         lblTotalDeposits = new JLabel();
-        lblStatus = new JLabel();
 
         JPanel summary = new JPanel(new FlowLayout(FlowLayout.LEFT, 25, 6));
+        summary.setBorder(BorderFactory.createEtchedBorder());
         summary.add(lblTotalPeople);
         summary.add(lblTotalAccounts);
         summary.add(lblTotalDeposits);
-
-        JPanel bottom = new JPanel(new BorderLayout());
-        bottom.setBorder(BorderFactory.createEtchedBorder());
-        bottom.add(summary, BorderLayout.WEST);
-        bottom.add(lblStatus, BorderLayout.EAST);
-        lblStatus.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
-        add(bottom, BorderLayout.SOUTH);
+        add(summary, BorderLayout.SOUTH);
 
         refresh();
     }
@@ -232,8 +227,6 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         lblTotalPeople.setText("Total People: " + people.size());
         lblTotalAccounts.setText("Total Accounts: " + accounts.size());
         lblTotalDeposits.setText("Total Bank Deposits: " + BankAccount.money(totalDeposits));
-        lblStatus.setText("Showing " + peopleModel.getRowCount() + " of " + people.size() + " people, "
-                + accountModel.getRowCount() + " of " + accounts.size() + " accounts");
     }
 
     private boolean matchesSearch(Object[] row, String search) {
@@ -261,13 +254,10 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
             return false;
         }
 
-        int peopleBefore = bank.getPeople().size();
-        int accountsBefore = bank.getAccounts().size();
-
-        // The loaders print a "Skipped ..." line for every row they reject; count those instead of printing
+        // The loaders print a "Skipped ..." line for every row they reject (such as IDs that are already loaded);
+        // keep those lines out of the console
         PrintStream original = System.out;
-        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(buffer));
+        System.setOut(new PrintStream(new ByteArrayOutputStream()));
         try {
             bank.loadPeople(customers.getPath());
             bank.loadPeople(employees.getPath());
@@ -280,13 +270,8 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         } finally {
             System.setOut(original);
         }
-        String output = buffer.toString().trim();
-        int skipped = output.isEmpty() ? 0 : output.split("\n").length;
 
         refresh();
-        lblStatus.setText("Loaded " + (bank.getPeople().size() - peopleBefore) + " new people and "
-                + (bank.getAccounts().size() - accountsBefore) + " new accounts ("
-                + skipped + " rows skipped)");
         return true;
     }
 

@@ -1,29 +1,18 @@
 Project Report:
 Team member Responsibilities:
 Lopez, Claudio - team leader, project report 
-Keating-Pierre,Isiah - Interface/Main class
-Herrera,Aine Shandel - Testing/Class Debugging
-DaSilva, Christopher- person, employee, customer classes
+Keating-Pierre,Isiah - N/A, Failure to Deliver Asked Tasks
+Herrera,Aine Shandel - N/A, Failure to Deliver Asked Tasks
+DaSilva, Christopher- Testing/debugging Task 1-4
 
 Distribution of Responsibilities:
-Lopez - Distributed the work load based on the willingness and confidence a team member had to complete the work. Kept a steady report word file week to week when problems occurred. 
-Keating-Pierre - Worked on the interface of the Main class after some difficulty pushing to the git hub.
-Herrera - Testing/Debugging the parent and child classes as well as the interfaces.
-DaSilva - Coded the Model package and the interface that would be implemented in the account classes.
+Lopez - Distributed the work load based on the willingness and confidence a team member had to complete the work. Repeatedly asked for teammates to respond/report back for responsibilities related to the Project.
+Keating-Pierre - N/A
+Herrera - N/A
+DaSilva - After having a conversation with DaSilva the team came to a agrement that he would take a backseat for the Project and Test/Debug anything related to the Project.
 
-OOP Design:
-Classes & Objects : These concepts are the core of the program, Classes are used to separate the workload/code between specified files so it's not all in a single Class. Objects are primarily  used in the Main to make a Object with the classes functions and data members.
-Inheritance : Used so that we didn't have to write code that was already written plus it gives similar classes data members and functions that are within parent classes.
-Abstract classes: Used as a sort of blueprint so that other classes would be able to build on the member functions without having to write code in the parent class.
-Interface: Again used as a sort of blueprint but multiple interfaces can be implemented in a class, used in our account classes as a sort of abstract class.
-Polymorphism: Used repeatedly so we would be able to override and use methods from parent classes within child classes like our BankAccount and CreditAccount classes.
-ArrayList/Collection data structure: Arraylist was used so that we would be able to store multiple objects in a List so we would be able to interact and call different objects.
+Rule 10
+I intpreted CreditAccount to be similar to any other BankAccount, buy making the Credit Balance + the CreditLimit, that way I wouldnt need to rewrite code that has already been implemented. So treating CreditAccount this way allowed me to reuse code and make CreditAccount seem all the more straight forward.
 
-Testing:
-Teammate responible for the testing portion used inclass examples and the requiered OOP concepts to make sure that we used all concepts need to efficiently write the program/system. Since the teammate responible for the writing of the classes did a excellent job we didnt need to rewrite or debug.
-
-Problems and Challenges:
-We faced little to no Technical problems during development, or no problems that each teammate couldn't debug and fix on their own local machine.
-
-Generative AI Usage:
-Used during the development of the Classes with Github Codespaces built in copilot assistance, our teammate responsible for the classes used this assistant to efficiently write repetitive code. For example getters and mutators as well as some of the simple initialization or data members and other simple to understand lines of code.Our teammate responsible for testing also went through and combed the files for not understandable or redundant code.
+Optional Features
+Option 2 and 4 were implemented alongside Tab 4 that way it would be in one Tab instead of looking through each tab/needing to touch already working code.
