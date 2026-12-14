@@ -11,35 +11,28 @@ import com.bank.service.BankService;
 
 public class PersonnelPanel extends JPanel implements ActionListener {
     private BankService bank;
-    private DashboardPanel dashboard;   // refreshed after every change
-    private boolean refreshing = false; // ignore combo events while the dropdowns are being refilled
+    private DashboardPanel dashboard;
+    private boolean refreshing = false;   // ignore combo events while the dropdowns are being refilled
 
-    // Form A: Add Person
-    private JLabel lblRole;
+    // Add Person
     private JComboBox<String> cmbRole;
-    private JLabel lblPersonId;
     private JTextField txtPersonId;
-    private JLabel lblName;
     private JTextField txtName;
     private JLabel lblSalary;
     private JTextField txtSalary;
     private JButton btnAddPerson;
 
-    // Form B: Assign Supervision
-    private JLabel lblAssignBanker;
+    // Assign Supervision
     private JComboBox<Banker> cmbAllBankers;
-    private JLabel lblAssignManager;
     private JComboBox<Manager> cmbAllManagers;
     private JButton btnAssignManager;
 
-    // Form B: Fire Banker
-    private JLabel lblFireManager;
+    // Fire Banker
     private JComboBox<Manager> cmbFireManager;
-    private JLabel lblSupervisedBanker;
     private JComboBox<Banker> cmbSupervisedBanker;
     private JButton btnFireBanker;
 
-    // Shows people in the dropdowns as "ID - Name" (for example "2006 - Fiona Miller")
+    // Shows people in the dropdowns as "ID - Name"
     private ListCellRenderer<Object> personRenderer = new DefaultListCellRenderer() {
         public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                                                       boolean isSelected, boolean cellHasFocus) {
@@ -58,71 +51,64 @@ public class PersonnelPanel extends JPanel implements ActionListener {
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        // ---------- Form A: Add Person ----------
-        JPanel formA = makeForm("Add Person", 5);
-        lblRole = new JLabel("Role:");
+        // ---------- Add Person ----------
+        JPanel addForm = makeForm("Add Person", 5);
         cmbRole = new JComboBox<String>(new String[]{"Customer", "Banker", "Manager"});
         cmbRole.addActionListener(this);
-        lblPersonId = new JLabel("Person ID:");
         txtPersonId = new JTextField(15);
-        lblName = new JLabel("Name:");
         txtName = new JTextField(15);
         lblSalary = new JLabel("Salary:");
         txtSalary = new JTextField(15);
         btnAddPerson = new JButton("Add Person");
         btnAddPerson.addActionListener(this);
 
-        formA.add(lblRole);
-        formA.add(cmbRole);
-        formA.add(lblPersonId);
-        formA.add(txtPersonId);
-        formA.add(lblName);
-        formA.add(txtName);
-        formA.add(lblSalary);
-        formA.add(txtSalary);
-        formA.add(new JLabel());
-        formA.add(btnAddPerson);
+        addForm.add(new JLabel("Role:"));
+        addForm.add(cmbRole);
+        addForm.add(new JLabel("Person ID:"));
+        addForm.add(txtPersonId);
+        addForm.add(new JLabel("Name:"));
+        addForm.add(txtName);
+        addForm.add(lblSalary);
+        addForm.add(txtSalary);
+        addForm.add(new JLabel());
+        addForm.add(btnAddPerson);
 
-        // ---------- Form B: Assign Supervision ----------
+        // ---------- Assign Supervision ----------
         JPanel assignForm = makeForm("Assign Supervision", 3);
-        lblAssignBanker = new JLabel("Banker:");
         cmbAllBankers = new JComboBox<Banker>();
         cmbAllBankers.setRenderer(personRenderer);
-        lblAssignManager = new JLabel("Manager:");
         cmbAllManagers = new JComboBox<Manager>();
         cmbAllManagers.setRenderer(personRenderer);
         btnAssignManager = new JButton("Assign Supervisor");
         btnAssignManager.addActionListener(this);
 
-        assignForm.add(lblAssignBanker);
+        assignForm.add(new JLabel("Banker:"));
         assignForm.add(cmbAllBankers);
-        assignForm.add(lblAssignManager);
+        assignForm.add(new JLabel("Manager:"));
         assignForm.add(cmbAllManagers);
         assignForm.add(new JLabel());
         assignForm.add(btnAssignManager);
 
-        // ---------- Form B: Fire Banker ----------
+        // ---------- Fire Banker ----------
         JPanel fireForm = makeForm("Fire Banker", 3);
-        lblFireManager = new JLabel("Manager:");
         cmbFireManager = new JComboBox<Manager>();
         cmbFireManager.setRenderer(personRenderer);
         cmbFireManager.addActionListener(this);
-        lblSupervisedBanker = new JLabel("Supervised Banker:");
         cmbSupervisedBanker = new JComboBox<Banker>();
         cmbSupervisedBanker.setRenderer(personRenderer);
         btnFireBanker = new JButton("Fire Selected Banker");
         btnFireBanker.addActionListener(this);
 
-        fireForm.add(lblFireManager);
+        fireForm.add(new JLabel("Manager:"));
         fireForm.add(cmbFireManager);
-        fireForm.add(lblSupervisedBanker);
+        fireForm.add(new JLabel("Supervised Banker:"));
         fireForm.add(cmbSupervisedBanker);
         fireForm.add(new JLabel());
         fireForm.add(btnFireBanker);
 
-        // ---------- Arrange: Form A on the left, the two Form B panels stacked on the right ----------
+        // ---------- Layout: Add Person on the left, the other two stacked on the right ----------
         JPanel leftSide = new JPanel(new BorderLayout());
-        leftSide.add(formA, BorderLayout.NORTH);
+        leftSide.add(addForm, BorderLayout.NORTH);
 
         JPanel rightStack = new JPanel(new GridLayout(2, 1, 0, 15));
         rightStack.add(assignForm);
@@ -147,9 +133,7 @@ public class PersonnelPanel extends JPanel implements ActionListener {
         return form;
     }
 
-    // ------------------------------------------------------------------
-    // Events
-    // ------------------------------------------------------------------
+    // ---------- Events ----------
     public void actionPerformed(ActionEvent e) {
         if (refreshing) {
             return;
@@ -168,7 +152,7 @@ public class PersonnelPanel extends JPanel implements ActionListener {
         }
     }
 
-    // Customers have no salary: disable and clear the field. Bankers and Managers need one.
+    // Customers have no salary. Bankers and Managers need one.
     private void updateSalaryState() {
         boolean needsSalary = !"Customer".equals(cmbRole.getSelectedItem());
         if (!needsSalary) {
@@ -180,12 +164,11 @@ public class PersonnelPanel extends JPanel implements ActionListener {
 
     private void addPerson() {
         String role = (String) cmbRole.getSelectedItem();
-        String idText = txtPersonId.getText().trim();
         String name = txtName.getText().trim();
 
         int id;
         try {
-            id = Integer.parseInt(idText);
+            id = Integer.parseInt(txtPersonId.getText().trim());
         } catch (NumberFormatException ex) {
             showError("Person ID must be a whole number.");
             return;
@@ -237,7 +220,7 @@ public class PersonnelPanel extends JPanel implements ActionListener {
         Banker banker = (Banker) cmbAllBankers.getSelectedItem();
         Manager manager = (Manager) cmbAllManagers.getSelectedItem();
         if (banker == null || manager == null) {
-            showError("Select a banker and a manager first. Add them above if the lists are empty.");
+            showError("Select a banker and a manager first.");
             return;
         }
         try {
@@ -253,17 +236,13 @@ public class PersonnelPanel extends JPanel implements ActionListener {
     private void fireBanker() {
         Manager manager = (Manager) cmbFireManager.getSelectedItem();
         Banker banker = (Banker) cmbSupervisedBanker.getSelectedItem();
-        if (manager == null) {
-            showError("There is no manager to select.");
-            return;
-        }
-        if (banker == null) {
-            showError(manager.getName() + " does not supervise any bankers.");
+        if (manager == null || banker == null) {
+            showError("Select a manager who supervises at least one banker.");
             return;
         }
 
-        int clients = banker.getClients().size();
         String warning = "Fire " + banker.getName() + " (ID " + banker.getId() + ")?";
+        int clients = banker.getClients().size();
         if (clients > 0) {
             warning += "\n" + clients + " customer(s) will lose their dedicated banker.";
         }
@@ -287,17 +266,14 @@ public class PersonnelPanel extends JPanel implements ActionListener {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
-    // ------------------------------------------------------------------
-    // Dropdown handling
-    // ------------------------------------------------------------------
+    // ---------- Dropdown handling ----------
 
-    // Refills every dropdown and the Dashboard tables
     public void refreshAll() {
         refreshDropdowns();
         dashboard.refresh();
     }
 
-    // Refills the four dropdowns from the bank (keeps the current selection when the person still exists)
+    // Refills the dropdowns from the bank, keeping the current selection when that person still exists
     public void refreshDropdowns() {
         refreshing = true;
 
@@ -318,17 +294,14 @@ public class PersonnelPanel extends JPanel implements ActionListener {
         refreshing = false;
     }
 
-    // Repopulates cmbSupervisedBanker with only the bankers the selected manager supervises
+    // Shows only the bankers supervised by the selected manager
     private void loadSupervisedBankers() {
         Manager manager = (Manager) cmbFireManager.getSelectedItem();
         ArrayList<Banker> supervised = new ArrayList<Banker>();
         if (manager != null) {
             supervised = manager.getBankers();
         }
-        boolean wasRefreshing = refreshing;
-        refreshing = true;
         fill(cmbSupervisedBanker, supervised);
-        refreshing = wasRefreshing;
     }
 
     private <T extends Person> void fill(JComboBox<T> combo, ArrayList<T> items) {
@@ -336,15 +309,11 @@ public class PersonnelPanel extends JPanel implements ActionListener {
         int selectedId = (selected == null) ? -1 : selected.getId();
 
         combo.removeAllItems();
-        T toSelect = null;
         for (T item : items) {
             combo.addItem(item);
             if (item.getId() == selectedId) {
-                toSelect = item;
+                combo.setSelectedItem(item);
             }
-        }
-        if (toSelect != null) {
-            combo.setSelectedItem(toSelect);
         }
     }
 }
