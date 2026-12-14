@@ -5,7 +5,6 @@ import java.awt.event.*;
 import java.util.ArrayList;
 import javax.swing.*;
 
-    
 import com.bank.exception.BankException;
 import com.bank.model.*;
 import com.bank.service.BankService;

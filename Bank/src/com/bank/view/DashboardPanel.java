@@ -16,14 +16,16 @@ import com.bank.model.*;
 import com.bank.service.BankService;
 
 public class DashboardPanel extends JPanel implements ActionListener, DocumentListener {
-    // Folder holding Bank_Customer.csv, Bank_Employee.csv and Bank_Account.csv. Change to your own folder.
+    // Folder holding Bank_Customer.csv, Bank_Employee.csv and Bank_Account.csv.
+    // Relative paths start from where you run the program (the project root); change this to your own folder.
     private static final String DATA_FOLDER = "D:\\BANK\\BankGUI\\Bank\\data";
 
     private BankService bank;
 
-    // Toolbar
+    // Top filter & action bar
     private JTextField txtSearch;
     private JComboBox<String> cmbFilterType;
+    private JButton btnRefresh;
     private JButton btnLoadCsv;
 
     // Tables
@@ -32,7 +34,7 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
     JTable tblPeople;
     JTable tblAccounts;
 
-    // Summary strip
+    // Bottom summary strip
     private JLabel lblTotalPeople;
     private JLabel lblTotalAccounts;
     private JLabel lblTotalDeposits;
@@ -44,23 +46,29 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         this.bank = bank;
         setLayout(new BorderLayout());
 
-        // ---------- Toolbar ----------
+        // ---------- Top toolbar (FlowLayout) ----------
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
         txtSearch = new JTextField(18);
+        txtSearch.setToolTipText("Filters both tables by any text in a row");
         txtSearch.getDocument().addDocumentListener(this);
         cmbFilterType = new JComboBox<String>(filterItems);
+        cmbFilterType.setToolTipText("Customers / Bankers / Managers filter People; Savings / Checking / Credit filter Accounts");
         cmbFilterType.addActionListener(this);
-        btnLoadCsv = new JButton("Load CSV");
+        btnRefresh = new JButton("Refresh Data");
+        btnRefresh.addActionListener(this);
+        btnLoadCsv = new JButton("Reload CSV");
+        btnLoadCsv.setToolTipText("Loads the three CSV files from the data folder");
         btnLoadCsv.addActionListener(this);
 
         toolbar.add(new JLabel("Search:"));
         toolbar.add(txtSearch);
         toolbar.add(new JLabel("Filter:"));
         toolbar.add(cmbFilterType);
+        toolbar.add(btnRefresh);
         toolbar.add(btnLoadCsv);
         add(toolbar, BorderLayout.NORTH);
 
-        // ---------- Tables ----------
+        // ---------- Tables (stacked, fixed, each in its own JScrollPane) ----------
         String[] peopleCols = {"ID", "Name", "Role", "Salary / Dedicated Banker", "Details"};
         peopleModel = new DefaultTableModel(peopleCols, 0) {
             public boolean isCellEditable(int row, int col) {
@@ -90,12 +98,13 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         JScrollPane accountScroll = new JScrollPane(tblAccounts);
         accountScroll.setBorder(BorderFactory.createTitledBorder("Bank Accounts"));
 
+        // Two stacked panels of equal, fixed height (each one scrolls on its own)
         JPanel tables = new JPanel(new GridLayout(2, 1, 0, 5));
         tables.add(peopleScroll);
         tables.add(accountScroll);
         add(tables, BorderLayout.CENTER);
 
-        // ---------- Summary strip ----------
+        // ---------- Bottom summary / status strip ----------
         lblTotalPeople = new JLabel();
         lblTotalAccounts = new JLabel();
         lblTotalDeposits = new JLabel();
@@ -110,7 +119,78 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         refresh();
     }
 
-    // Rebuilds both tables from the bank, applying the search text and the filter
+    // ------------------------------------------------------------------
+    // Polymorphic rendering using the methods your model classes already override
+    // ------------------------------------------------------------------
+
+    // Runs display() / displayAccount() and returns the text it printed to the console
+    private String capture(Runnable action) {
+        PrintStream original = System.out;
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(buffer));
+        try {
+            action.run();
+        } finally {
+            System.setOut(original);
+        }
+        return buffer.toString();
+    }
+
+    // One table row for any Person, built from that object's own overridden display()
+    //   Customer: "Customer ID: 1001 | Name: James" / "Dedicated Banker: none" / "Number of Accounts: 4"
+    //   Banker:   "Banker ID: ... | Salary: 75000.0" / "Supervisor: none"     / "Number of Clients: 0"
+    //   Manager:  "Manager ID: ... | Salary: 90000.0" / "Number of Bankers Supervised: 0"
+    private Object[] personRow(final Person p) {
+        String[] lines = capture(new Runnable() {
+            public void run() {
+                p.display();
+            }
+        }).trim().split("\n");
+
+        String first = lines[0].trim();
+        String role = first.substring(0, first.indexOf(" ID:"));
+
+        String salaryOrBanker = "";
+        String details = "";
+        int salaryAt = first.indexOf("Salary: ");
+        if (salaryAt >= 0) {
+            double salary = Double.parseDouble(first.substring(salaryAt + 8).trim());
+            salaryOrBanker = BankAccount.money(salary);
+        }
+        for (int i = 1; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.startsWith("Dedicated Banker: ")) {
+                salaryOrBanker = line.substring("Dedicated Banker: ".length());
+            } else {
+                details = details.isEmpty() ? line : details + " | " + line;
+            }
+        }
+        return new Object[]{p.getId(), p.getName(), role, salaryOrBanker, details};
+    }
+
+    // Rate / Limit text for any account, taken from that account's own overridden displayAccount()
+    //   Savings:  "... | Interest Rate: 2.00%"
+    //   Checking: "... | Overdraft Limit: $500.00 | ..."
+    //   Credit:   "... | Credit Limit: $10,000.00 | ... | APR: 18.00%"
+    private String rateOrLimit(final BankAccount a) {
+        String text = capture(new Runnable() {
+            public void run() {
+                a.displayAccount();
+            }
+        }).trim();
+
+        String result = "";
+        for (String part : text.split("\\|")) {
+            part = part.trim();
+            if (part.startsWith("Interest Rate:") || part.startsWith("Overdraft Limit:")
+                    || part.startsWith("Credit Limit:") || part.startsWith("APR:")) {
+                result = result.isEmpty() ? part : result + " | " + part;
+            }
+        }
+        return result;
+    }
+
+    // Rebuilds both tables from the bank's collections, applying the search text and type filter
     public void refresh() {
         String search = txtSearch.getText().trim().toLowerCase();
         int filter = cmbFilterType.getSelectedIndex();
@@ -143,20 +223,10 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
             }
         }
 
-        // The counters always show totals, not filtered counts
+        // Counters always show the totals, not the filtered counts
         lblTotalPeople.setText("Total People: " + people.size());
         lblTotalAccounts.setText("Total Accounts: " + accounts.size());
         lblTotalDeposits.setText("Total Bank Deposits: " + BankAccount.money(totalDeposits));
-    }
-
-    // NOTE: the last two columns are still blank, as in your original. Fill them from your
-    // models' display() / displayAccount() methods when you are ready.
-    private Object[] personRow(Person p) {
-        return new Object[]{p.getId(), p.getName(), p.getClass().getSimpleName(), "", ""};
-    }
-
-    private String rateOrLimit(BankAccount a) {
-        return "";
     }
 
     private boolean matchesSearch(Object[] row, String search) {
@@ -171,7 +241,7 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         return false;
     }
 
-    // Loads the three CSV files. Rows whose ID already exists are skipped, so nothing is duplicated.
+    // Loads the three CSV files. Rows whose ID already exists are skipped, so nothing gets duplicated.
     public boolean loadFromFolder(File folder) {
         File customers = new File(folder, "Bank_Customer.csv");
         File employees = new File(folder, "Bank_Employee.csv");
@@ -184,7 +254,8 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
             return false;
         }
 
-        // The loaders print a "Skipped ..." line for every rejected row; keep those out of the console
+        // The loaders print a "Skipped ..." line for every row they reject (such as IDs that are already loaded);
+        // keep those lines out of the console
         PrintStream original = System.out;
         System.setOut(new PrintStream(new ByteArrayOutputStream()));
         try {
@@ -192,6 +263,7 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
             bank.loadPeople(employees.getPath());
             bank.loadAccounts(accountFile.getPath());
         } catch (FileNotFoundException ex) {
+            System.setOut(original);
             JOptionPane.showMessageDialog(this, "Could not find data file: " + ex.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
             return false;
@@ -206,7 +278,7 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
     // ---------- ActionListener ----------
     public void actionPerformed(ActionEvent e) {
         Object src = e.getSource();
-        if (src == cmbFilterType) {
+        if (src == btnRefresh || src == cmbFilterType) {
             refresh();
         } else if (src == btnLoadCsv) {
             loadFromFolder(new File(DATA_FOLDER));
