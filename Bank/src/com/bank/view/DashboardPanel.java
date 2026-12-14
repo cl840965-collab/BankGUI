@@ -25,7 +25,6 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
     // Top filter & action bar
     private JTextField txtSearch;
     private JComboBox<String> cmbFilterType;
-    private JButton btnRefresh;
     private JButton btnLoadCsv;
 
     // Tables
@@ -54,9 +53,7 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         cmbFilterType = new JComboBox<String>(filterItems);
         cmbFilterType.setToolTipText("Customers / Bankers / Managers filter People; Savings / Checking / Credit filter Accounts");
         cmbFilterType.addActionListener(this);
-        btnRefresh = new JButton("Refresh Data");
-        btnRefresh.addActionListener(this);
-        btnLoadCsv = new JButton("Reload CSV");
+        btnLoadCsv = new JButton("Load CSV");
         btnLoadCsv.setToolTipText("Loads the three CSV files from the data folder");
         btnLoadCsv.addActionListener(this);
 
@@ -64,7 +61,6 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
         toolbar.add(txtSearch);
         toolbar.add(new JLabel("Filter:"));
         toolbar.add(cmbFilterType);
-        toolbar.add(btnRefresh);
         toolbar.add(btnLoadCsv);
         add(toolbar, BorderLayout.NORTH);
 
@@ -278,7 +274,7 @@ public class DashboardPanel extends JPanel implements ActionListener, DocumentLi
     // ---------- ActionListener ----------
     public void actionPerformed(ActionEvent e) {
         Object src = e.getSource();
-        if (src == btnRefresh || src == cmbFilterType) {
+        if (src == cmbFilterType) {
             refresh();
         } else if (src == btnLoadCsv) {
             loadFromFolder(new File(DATA_FOLDER));
