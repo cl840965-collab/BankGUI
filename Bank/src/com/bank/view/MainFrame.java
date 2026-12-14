@@ -42,7 +42,7 @@ public class MainFrame extends JFrame {
 
         JPanel caP = new JPanel();
         caP.setLayout(null);
-        final AccountOperationsPanel accounts = new AccountOperationsPanel(bank, dashboard, reports);
+        final AccountOperationsPanel accounts = new AccountOperationsPanel(bank, dashboard);  
         accounts.setBounds(0, 0, 1000, 600);   // x, y, width, height
         caP.add(accounts);
 
